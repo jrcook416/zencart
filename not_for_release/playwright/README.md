@@ -28,6 +28,9 @@ Each folder has its own settings and is run on its own.
 - returns HTTP 500 or higher (including background requests),
 - logs a browser console error or a JavaScript error, or
 - opens a pop-up alert.
+- makes the store log a PHP Fatal error, Warning or Notice in its
+  `logs` folder while the test runs (Zen Cart writes errors there
+  instead of showing them; Deprecated notices are not counted).
 
 A screenshot of every page a test opens is saved in the report.
 

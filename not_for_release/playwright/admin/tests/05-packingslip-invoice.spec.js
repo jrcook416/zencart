@@ -7,14 +7,11 @@ test('5 packing slip and invoice', async ({ page }) => {
   await loginAsAdmin(page);
   const oID = await testOrderId(page);
   await go(page, 'orders', `oID=${oID}&action=edit`);
-  const lines = (await page.locator('#addressDelivery').innerText())
-    .split('\n')
-    // The first line starts with the page's "Copy" button cell; keep only
-    // the address text after the last tab.
-    .map((l) => l.split('\t').pop().trim())
-    // Leave out headings such as "Shipping Address:"; the packing slip
-    // and invoice use their own ("SHIP TO:").
-    .filter((l) => l.length > 2 && !l.endsWith(':'));
+  // The address itself: second cell of the first row of the order page's
+  // delivery box (the other cells hold the heading and Copy/Map buttons).
+  const lines = (await page.locator('#addressDelivery tr').first()
+    .locator('td').nth(1).innerText())
+    .split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
   const names = await page.locator('tr.dataTableRow')
     .evaluateAll((rows) => rows.map((r) => {
       const td = r.querySelectorAll('td')[1];

@@ -38,5 +38,9 @@ test('7 catalog listing, product save, POSM', async ({ page }) => {
   expect(cmdOf(page), 'back on the listing after saving')
     .toBe('category_product_listing');
 
+  // A page the admin does not have (plugin not installed) sends you to
+  // the dashboard, so check the POSM page really opened.
   await go(page, 'products_options_stock');
+  expect(cmdOf(page), 'POSM stock page opens (is POSM installed?)')
+    .toBe('products_options_stock');
 });

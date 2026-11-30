@@ -48,7 +48,9 @@ function newLogProblems(before) {
       const u = line.match(/Request URI: (\S+?),? /);
       if (u) uri = u[1];
       const m = line.match(/^--> PHP (Fatal error|Parse error|Warning|Notice): (.*)/);
-      if (m) {
+      // PHP's own memory notice about PCRE JIT on this PC (a server
+      // setting, not the store's code) is not counted.
+      if (m && !/Allocation of JIT memory failed/.test(m[2])) {
         out.push(`PHP ${m[1]} in logs/${f} for ${uri}: ${m[2].slice(0, 250)}`);
       }
     }

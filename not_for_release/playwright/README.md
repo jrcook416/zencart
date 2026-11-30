@@ -261,6 +261,25 @@ With this setup the checkout offers "Pickup at IEMS Logistics" and
 "Indianapolis EMS / Eskenazi Delivery" (both $0.00) and
 "Invoice Billing to Agency".
 
+**For the admin tests** (the live database has these three left over):
+
+**10. Edit Orders debug setting.** The live database went to Edit Orders
+5.0.4 without the 5.0.3 step that updates this setting, so Configuration >
+Edit Orders crashes. This does what that step does:
+
+```
+mysql -u iemstest -p iems_testdb -e "
+UPDATE configuration SET set_function = 'zen_cfg_select_drop_down([[\'id\'=>\'0\', \'text\'=>\'Off\'], [\'id\'=>\'1\', \'text\'=>\'On\']],'
+ WHERE configuration_key = 'EO_DEBUG_ACTION_LEVEL' LIMIT 1;"
+```
+
+**11. POSM.** Modules > Plugin Manager > "Products' Options' Stock
+Manager" > Install (v6.1.2). It is not installed in the live database; without
+its table, DbIo Manager logs warnings and the POSM page does not open.
+
+**12. Template.** Tools > Template Selection > Edit: choose `iems` (this
+branch's template; the live database says `IEMS`). Update.
+
 ## Adding a test
 
 1. Add a file to `customer/tests` or `admin/tests` named

@@ -65,6 +65,15 @@ const test = base.test.extend({
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const src = msg.location() && msg.location().url;
+        // Product pictures are not in git, so a local copy of the store
+        // has none: a picture under /images/ that fails to load is listed
+        // in the report, not counted as a failure.
+        if (src && /\/images\//.test(new URL(src, page.url()).pathname)
+          && /Failed to load resource/.test(msg.text())) {
+          testInfo.annotations.push({ type: 'missing picture',
+            description: src });
+          return;
+        }
         problems.push(`console error on ${page.url()}: ${msg.text()}`
           + (src && src !== page.url() ? ` (${src})` : ''));
       }

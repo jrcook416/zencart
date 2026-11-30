@@ -16,7 +16,8 @@ test('9 configuration groups open (view only)', async ({ page }) => {
     await go(page, 'configuration', `gID=${gID}`);
     await expect(page.locator('h1').first(), `${name} heading`)
       .toContainText(name);
-    expect(await page.locator('table tr').count(), `${name} settings`)
+    // Each setting is one row (div.row-hover) with its edit box.
+    expect(await page.locator('.row-hover').count(), `${name} settings`)
       .toBeGreaterThan(1);
   }
 });

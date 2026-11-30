@@ -4,6 +4,8 @@
 // fails the test on: a browser console error, an uncaught JavaScript
 // error, a pop-up dialog, or any HTTP 500+ response. checkPage() also
 // fails on a blank page or PHP error text, and saves a screenshot.
+const fs = require('fs');
+const path = require('path');
 const base = require('@playwright/test');
 
 const CUSTOMER = {
@@ -20,12 +22,49 @@ const PHP_ERROR = new RegExp(
   'i'
 );
 
+// PHP errors the store writes to its logs folder (Zen Cart logs them
+// there instead of showing them on the page). A test fails on any new
+// "PHP Fatal error", "Warning" or "Notice" logged while it ran.
+// "Deprecated" notices are left out: stock Zen Cart logs some.
+const LOGS_DIR = process.env.ZC_LOGS_DIR
+  || path.resolve(__dirname, '../../../../logs');
+
+function logFiles() {
+  try {
+    return fs.readdirSync(LOGS_DIR).filter((f) => /^myDEBUG-.*\.log$/.test(f));
+  } catch (e) {
+    return null;
+  }
+}
+
+function newLogProblems(before) {
+  const now = logFiles();
+  if (!now || !before) return [];
+  const out = [];
+  for (const f of now.filter((n) => !before.includes(n))) {
+    let uri = '';
+    const text = fs.readFileSync(path.join(LOGS_DIR, f), 'utf8');
+    for (const line of text.split('\n')) {
+      const u = line.match(/Request URI: (\S+?),? /);
+      if (u) uri = u[1];
+      const m = line.match(/^--> PHP (Fatal error|Parse error|Warning|Notice): (.*)/);
+      if (m) {
+        out.push(`PHP ${m[1]} in logs/${f} for ${uri}: ${m[2].slice(0, 250)}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+}
+
 const test = base.test.extend({
   page: async ({ page }, use, testInfo) => {
     const problems = [];
+    const logsBefore = logFiles();
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
-        problems.push(`console error on ${page.url()}: ${msg.text()}`);
+        const src = msg.location() && msg.location().url;
+        problems.push(`console error on ${page.url()}: ${msg.text()}`
+          + (src && src !== page.url() ? ` (${src})` : ''));
       }
     });
     page.on('pageerror', (err) => {
@@ -41,6 +80,7 @@ const test = base.test.extend({
       }
     });
     await use(page);
+    problems.push(...newLogProblems(logsBefore));
     if (problems.length) {
       await testInfo.attach('problems.txt', { body: problems.join('\n') });
     }

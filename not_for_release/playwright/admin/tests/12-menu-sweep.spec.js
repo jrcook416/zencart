@@ -27,7 +27,8 @@ test('12 every admin menu page loads', async ({ page }) => {
       if (!res || res.status() >= 400) {
         failures.push(`HTTP ${res && res.status()} for ${href}`);
       }
-      failures.push(...await pageProblems(page, label));
+      failures.push(...await pageProblems(page, label,
+        label === 'menu-display_logs'));
     } catch (e) {
       failures.push(`${href}: ${e.message.split('\n')[0]}`);
     }

@@ -8,7 +8,10 @@ test('5 packing slip and invoice', async ({ page }) => {
   const oID = await testOrderId(page);
   await go(page, 'orders', `oID=${oID}&action=edit`);
   const lines = (await page.locator('#addressDelivery').innerText())
-    .split('\n').map((l) => l.trim()).filter((l) => l.length > 2);
+    .split('\n').map((l) => l.trim())
+    // Leave out headings such as "Shipping Address:"; the packing slip
+    // and invoice use their own ("SHIP TO:").
+    .filter((l) => l.length > 2 && !l.endsWith(':'));
   const names = await page.locator('tr.dataTableRow')
     .evaluateAll((rows) => rows.map((r) => {
       const td = r.querySelectorAll('td')[1];

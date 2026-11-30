@@ -5,6 +5,8 @@
 // error, a pop-up dialog, or any HTTP 500+ response. checkPage() also
 // fails on a blank page, PHP error text or being logged out, and saves a
 // screenshot of the page.
+const fs = require('fs');
+const path = require('path');
 const base = require('@playwright/test');
 
 const ADMIN = {
@@ -23,12 +25,49 @@ const PHP_ERROR = new RegExp(
   'i'
 );
 
+// PHP errors the store writes to its logs folder (Zen Cart logs them
+// there instead of showing them on the page). A test fails on any new
+// "PHP Fatal error", "Warning" or "Notice" logged while it ran.
+// "Deprecated" notices are left out: stock Zen Cart logs some.
+const LOGS_DIR = process.env.ZC_LOGS_DIR
+  || path.resolve(__dirname, '../../../../logs');
+
+function logFiles() {
+  try {
+    return fs.readdirSync(LOGS_DIR).filter((f) => /^myDEBUG-.*\.log$/.test(f));
+  } catch (e) {
+    return null;
+  }
+}
+
+function newLogProblems(before) {
+  const now = logFiles();
+  if (!now || !before) return [];
+  const out = [];
+  for (const f of now.filter((n) => !before.includes(n))) {
+    let uri = '';
+    const text = fs.readFileSync(path.join(LOGS_DIR, f), 'utf8');
+    for (const line of text.split('\n')) {
+      const u = line.match(/Request URI: (\S+?),? /);
+      if (u) uri = u[1];
+      const m = line.match(/^--> PHP (Fatal error|Parse error|Warning|Notice): (.*)/);
+      if (m) {
+        out.push(`PHP ${m[1]} in logs/${f} for ${uri}: ${m[2].slice(0, 250)}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+}
+
 const test = base.test.extend({
   page: async ({ page }, use, testInfo) => {
     const problems = [];
+    const logsBefore = logFiles();
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
-        problems.push(`console error on ${page.url()}: ${msg.text()}`);
+        const src = msg.location() && msg.location().url;
+        problems.push(`console error on ${page.url()}: ${msg.text()}`
+          + (src && src !== page.url() ? ` (${src})` : ''));
       }
     });
     page.on('pageerror', (err) => {
@@ -44,6 +83,7 @@ const test = base.test.extend({
       }
     });
     await use(page);
+    problems.push(...newLogProblems(logsBefore));
     if (problems.length) {
       await testInfo.attach('problems.txt', { body: problems.join('\n') });
     }
@@ -59,7 +99,9 @@ function cmdOf(page) {
 // Problems on the page showing now, as a list of strings (empty = good).
 // Saves a screenshot either way.
 let shotNo = 0;
-async function pageProblems(page, label) {
+// With showsLogs true (the Display Logs page) PHP error text on the page is
+// not counted: that page shows the store's log files, errors and all.
+async function pageProblems(page, label, showsLogs = false) {
   const info = test.info();
   await page.waitForLoadState('load');
   const text = await page.locator('body').innerText().catch(() => '');
@@ -72,7 +114,7 @@ async function pageProblems(page, label) {
   const out = [];
   if (text.trim().length <= 20) out.push(`blank page: ${label}`);
   const m = text.match(PHP_ERROR);
-  if (m) out.push(`PHP/Zen Cart error on ${label}: ${m[0]}`);
+  if (m && !showsLogs) out.push(`PHP/Zen Cart error on ${label}: ${m[0]}`);
   if (label !== 'login' && cmdOf(page) === 'login') {
     out.push(`sent to the login page (logged out) at ${label}`);
   }

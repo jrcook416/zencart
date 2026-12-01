@@ -3,10 +3,10 @@
 Reconstructed from `git log` of `v222-iems-dev` (HEAD 1c1c62364 at writing), `IEMS-CHANGES.md`, the IEMS README text (`iems-docs/README.md`; formerly in the root README, commits 9e100688d and 80a9c5ca8) and the 2026-07-16 handoff. Dates are commit dates. Items without a hash are from README prose and are **unverified** against git.
 
 ## Before this repository's 2.2.2 fork
-README prose (written 2026-08-05, commits 9e100688d and 80a9c5ca8) is **unverified** against git; git only partly corroborates it:
+README prose (written 2026-08-05, commits 9e100688d and 80a9c5ca8) was confirmed correct by Jeremiah on 2026-11-30 (`DECISIONS.md` Q5); git only partly corroborates it:
 - 2012 or 2013: IEMS Zen Cart installations commissioned; five custom installations; managed outside version control until 2018 (README only; not in this repo's git).
 - 2019: placed under version control with v1.5.6 (README only). The repo's `v1.5.6` tag (5d8ba1378, 2019-01-04) is the upstream Zen Cart release, not an IEMS-authored commit. No IEMS-authored commit from 2019 exists in this history.
-- 2022-2023: v1.5.7 and v1.5.8 development (README). One tag, `v157d-EO` (35038957e, "updating after deleting the dist-configure file.", author Jeremiah Cook, dated 2022-04-08), is the only pre-2026 Jeremiah-authored commit found; it is not an ancestor of `v222-iems-dev`. Its meaning ("EO") is unverified.
+- 2022-2023: v1.5.7 and v1.5.8 development (README). One tag, `v157d-EO` (35038957e, "updating after deleting the dist-configure file.", author Jeremiah Cook, dated 2022-04-08), is the only pre-2026 Jeremiah-authored commit found; it is not an ancestor of `v222-iems-dev`. It stands for 1.5.7d with Edit Orders (Jeremiah, 2026-11-30).
 - June 2026: 2.2.2 fork development began (README). The first fork-specific commits in git are dated 2026-07-07 (below).
 - Production status: as of 2026-11-07 the 2.2.2 revision without the multi-store work is live in production (stated by Jeremiah; see `DECISIONS.md` D9). The README sentence "Version 1.5.6 remains in production today" predates this and is stale.
 - All other tags (v1.5.0 to v2.2.2, 43 total) are upstream Zen Cart release tags.

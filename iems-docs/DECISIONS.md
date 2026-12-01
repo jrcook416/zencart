@@ -34,8 +34,7 @@ Single home for rulings and standing constraints. Each entry cites its source. N
 2. ~~Is the project still development-only?~~ Resolved 2026-11-07: no; see D9.
 3. ~~v1.9.0 commit mapping.~~ Resolved from git: version directory added in a631f4717, merged by 4a7af2d34 (see HISTORY).
 4. ~~Early plugin versions.~~ Resolved from git: v1.0.0 0b6dcca32, v1.2.0 00c2433f0 (all 17 versions mapped in HISTORY). v1.3.5 does not exist as a version.
-5. Pre-2026 history: partly resolved. Git shows only upstream Zen Cart tags plus one Jeremiah-authored commit (tag `v157d-EO`, 35038957e, 2022-04-08, not an ancestor of this branch). README claims (2012/2013 start, 2019 version control, 1.5.7/1.5.8 work, 2023 stop) remain unverified. What does "EO" in `v157d-EO` mean?
-6. Are formal roles (like the training repo's Rob/Frank) wanted here, or only owner + assistants?
+5. ~~Pre-2026 history.~~ Resolved 2026-11-30: Jeremiah confirmed the README's pre-2026 history (2012/2013 start, 2019 version control, 1.5.7/1.5.8 work, 2023 stop) is correct. Git shows only upstream Zen Cart tags plus one Jeremiah-authored commit (tag `v157d-EO`, 35038957e, 2022-04-08, not an ancestor of this branch). `v157d-EO` = 1.5.7d with Edit Orders (Jeremiah, 2026-11-30).
 7. ~~Move IEMS docs into `iems-docs/`?~~ Resolved 2026-11-07: all moved (see D10); the stale path comment in `zc_install/sql/iems_custom/iems_foundation.sql` was fixed (e458a4d4a).
 8. ~~Is `docs/iems` upstream or fork-authored?~~ Resolved: fork-authored (Jeremiah Cook, commits 571d469c0..43edd8df1, 2026-07-11), no references in code or links; moved to `iems-docs/iems-template-readme.html` (3adc2c4e1). `docs/bootstrap` is the imported lat9 ZCA Bootstrap template documentation (975ffeafd) and was left in place.
 9. The README sentence "Version 1.5.6 remains in production today" is stale per D9; the root-README text was moved into `iems-docs/README.md` unchanged. Edit it?

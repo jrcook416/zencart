@@ -63,8 +63,8 @@ Auto-deploy (live on production since 2026-11-25; not on dev): a server script (
 - Leave `includes/functions/extra_functions/iems.php` alone.
 - This repository is public: never commit passwords, test logins, database credentials, server addresses, server user names or alert keys.
 
-**What CI does and does not prove** (review of 2026-12-01). The three Actions workflows build the stock Zen Cart demo database; they never install the `IemsCountyAgency` plugin, the `iems` template, or the IEMS shipping/payment modules. Green CI proves core Zen Cart still works, not IEMS. IEMS behavior is covered by:
-- the plugin's deterministic harnesses, `zc_plugins/IemsCountyAgency/v1.9.6/tests/*.php` (7 scripts, fake database; run each with `php <file>`, each prints "passed"). CI does not run them, so run them yourself on any plugin change;
+**What CI does and does not prove** (review of 2026-12-01). The three Actions workflows build the stock Zen Cart demo database; they never install the `IemsCountyAgency` plugin, the `iems` template, or the IEMS shipping/payment modules. Green CI on those three proves core Zen Cart still works, not IEMS. The separate harness workflow covers the plugin's PHP logic only (fake database, no browser). IEMS behavior is covered by:
+- the plugin's deterministic harnesses, `zc_plugins/IemsCountyAgency/v1.9.6/tests/*.php` (7 scripts, fake database; run each with `php <file>`, each prints "passed"). The `IEMS Plugin Harness Tests` workflow (`.github/workflows/iems_plugin_harness_suite.yml`) runs the newest version's harnesses on PHP 8.2-8.5 for every push and pull request. **Run them on LF files:** on Windows with `core.autocrlf=true` the checkout is CRLF and `agency_management_harness.php` and `unit_management_harness.php` fail on multi-line source matches. Run them in WSL or Linux from a clone stored on the Linux filesystem, or set `core.autocrlf=false` before cloning;
 - the Playwright suites in `not_for_release/playwright/` (customer and admin, run on Jeremiah's local copy; see their README). Not in CI.
 See `TODO.md` "Test gaps" for what neither covers.
 

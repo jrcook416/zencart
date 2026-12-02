@@ -1,0 +1,45 @@
+name: IEMS Plugin Harness Tests
+
+on: [push, pull_request]
+
+jobs:
+  plugin-harnesses:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.3', '8.4', '8.5']
+    name: PHP ${{ matrix.php-version }} IemsCountyAgency harnesses
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+
+      - name: Run IemsCountyAgency harnesses
+        run: |
+          status=0
+          shopt -s nullglob
+          current=$(ls -d zc_plugins/IemsCountyAgency/v*/ | sort -V | tail -n 1)
+          echo "Testing ${current}"
+          harnesses=("${current}"tests/*_harness.php)
+          if [ "${#harnesses[@]}" -eq 0 ]; then
+            echo "No harness scripts found."
+            exit 1
+          fi
+          for harness in "${harnesses[@]}"; do
+            echo "::group::$harness"
+            if ! php "$harness"; then
+              echo "::error file=$harness::Harness failed"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status

@@ -28,7 +28,7 @@ Each item is one branch and one PR into `v222-iems-dev`. Ask Jeremiah before sta
 
 ### Test gaps (2026-12-01 review; need Jeremiah's OK)
 CI never installs the IEMS plugin, so green CI does not test IEMS. Proposed, in order:
-1. [ ] Run the 7 plugin harnesses (`zc_plugins/IemsCountyAgency/v1.9.6/tests/*.php`) as a CI step. Small, fast, no database.
+1. [ ] Run the 7 plugin harnesses (`zc_plugins/IemsCountyAgency/v1.9.6/tests/*.php`) as a CI step. Small, fast, no database. **In progress:** new workflow `iems_plugin_harness_suite.yml` (PR pending; Jeremiah merges). Harnesses fail on CRLF checkouts (Windows `core.autocrlf=true`); run them in WSL/Linux (README "What CI does"). The three store-deploy workflows are unchanged, so this does not gate auto-deploy.
 2. [ ] Playwright: create account (county/agency dropdowns, required fields, which agencies can be picked) and the account-edit lock. Self-registration agency pick is the top risk in the security review.
 3. [ ] Playwright: tighten customer tests 8 and 9: per-unit shipping options (a Marion unit must not see Out-of-County), the out-of-county amount, both payment modules, delivery as well as pickup, and the chosen unit on the placed order (`delivery_suburb`, packing slip, invoice).
 4. [ ] Playwright admin: add/edit/save on IEMS Agencies and IEMS Units; check plugins are installed and enabled, not just named; make the log check fail when the logs folder is missing; replace the Shipping Export skip placeholder.

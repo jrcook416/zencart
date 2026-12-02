@@ -37,12 +37,12 @@ async function unitOptions(page) {
       .map((o) => ({ value: o.value, text: o.textContent.trim() })));
 }
 
-// Picks ZC_UNIT (matched against the option text) or the first unit.
-async function chooseUnit(page) {
+// Picks the unit whose option text contains `want` (default ZC_UNIT), or
+// the first unit when neither is set.
+async function chooseUnit(page, want = process.env.ZC_UNIT) {
   const opts = await unitOptions(page);
   expect(opts.length, 'units offered to the test customer')
     .toBeGreaterThan(0);
-  const want = process.env.ZC_UNIT;
   const pick = want ? opts.find((o) => o.text.includes(want)) : opts[0];
   expect(pick, `unit "${want}" in the drop-down`).toBeTruthy();
   const form = page.locator('form[name=checkout_address]');
@@ -95,9 +95,11 @@ async function tick(page, input) {
 
 // From a fresh checkout: picks a unit, an IEMS shipping choice (pickup
 // first) and the agency payment option, and stops on the confirm page.
-async function goToConfirm(page) {
+// `wantUnit` is passed to chooseUnit. Also returns `offered`, every agency
+// payment code the payment page showed.
+async function goToConfirm(page, wantUnit) {
   await startCheckout(page);
-  const unit = await chooseUnit(page);
+  const unit = await chooseUnit(page, wantUnit);
   const opts = await shippingOptions(page);
   const ship = opts.find((o) => o.value.startsWith('iemspickup_'))
     || opts.find((o) => o.value.startsWith('iemsdelivery_'));
@@ -120,7 +122,8 @@ async function goToConfirm(page) {
   await submitForm(page, page.locator('form[name=checkout_payment]'));
   await checkPage(page, 'confirm');
   expect(mainPageOf(page), 'confirm page').toBe('checkout_confirmation');
-  return { unit, ship, code };
+  const offered = PAYMENT_CODES.filter((c) => codes.includes(c));
+  return { unit, ship, code, offered };
 }
 
 module.exports = { goToConfirm, UNIT_SELECT, MSG_UNIT_REQUIRED, SHIP, PAYMENT_CODES,

@@ -67,7 +67,20 @@ A screenshot of every page a test opens is saved in the report.
     telephone is editable. Skipped if the lock is off. It submits the
     edit form once with tampered values: the store puts the locked values
     back from the database, so the test customer ends up unchanged.
-Tests 7 to 9, 11 and 12 are for the IEMS County Agency plugin on
+14. Shipping and payment per unit category (needs `ZC_DB_USER`, skipped
+    without it). It adds temporary `PWFIX*` agencies and units, points
+    the test customer at them one at a time, and checks: a Marion unit
+    gets Pickup and Marion delivery, both $0.00, and no Out-of-County
+    option; an IEMS unit gets Pickup and Indianapolis EMS / Eskenazi
+    delivery, $0.00; an agency with delivery off gets pickup only;
+    out-of-county units are charged flat rate + miles x per-mile rate
+    ($40.50 for 10.00 miles, $41.79 for 12.34 miles with the default
+    35.00 and 0.55) and get pickup only when miles are missing; an
+    invoice agency is offered only Invoice Billing and an `iems_unit`
+    agency only Indianapolis EMS Unit. No order is placed. **It writes
+    to the local test database:** see "Tests that change the test
+        database" in "Running" below.
+Tests 7 to 9, 11, 12 and 14 are for the IEMS County Agency plugin on
 v222-iems-dev (`ZC_CHECKOUT_VARIANT=agency`, the default). The live store
 branches use the IEMS Legacy Bridge instead; a version of these tests for
 those branches would be a new file for `ZC_CHECKOUT_VARIANT=legacy`. It
@@ -141,6 +154,18 @@ npx playwright test
 `ZC_PLACE_ORDER=1` places one order in the test database, which the
 admin tests then work on.
 
+**Tests that change the test database (customer test 14).** Set
+`ZC_DB_USER` (and `ZC_DB_PASSWORD`, optionally `ZC_DB_NAME`, default
+`iems_testdb`, and `ZC_DB_HOST`, default `localhost`) so test 14 can use
+the `mysql` command-line client. Never put these in a file in the repo.
+Test 14 inserts agencies whose identifier starts with `PWFIX` (and their
+units), and changes the test customer's row in
+`iems_customer_affiliations`. At the end it deletes the `PWFIX*` rows and
+puts the customer's county and agency back. The original is first saved
+to `iems-pw-fixture-affiliation.json` in the OS temp folder; if a run is
+killed, the next run of test 14 restores it. Run test 14 only against the
+local test database, never a real store.
+
 Good looks like:
 - customer: a check mark on every line and `12 passed`.
 - admin: `13 passed, 1 skipped`. The skip is Shipping Export, which is
@@ -172,6 +197,10 @@ All optional. Put them before the command, e.g.
 | `ZC_ORDER_ID`         | none: newest order                   |
 | `ZC_PLACE_ORDER`      | off; `1` places one order            |
 | `ZC_CHECKOUT_VARIANT` | `agency`                             |
+| `ZC_DB_USER`          | none: test 14 is skipped             |
+| `ZC_DB_PASSWORD`      | empty                                |
+| `ZC_DB_NAME`          | `iems_testdb`                        |
+| `ZC_DB_HOST`          | `localhost`                          |
 
 These are test-only logins that exist only in the scrubbed test
 database.

@@ -58,8 +58,16 @@ A screenshot of every page a test opens is saved in the report.
    "IEMS selection for this order". Stops there, no order placed.
 10. Logoff: My Account then sends you to the login page.
 11. Optional, **off** unless `ZC_PLACE_ORDER=1`: places one order.
-
-Tests 7 to 9 and 11 are for the IEMS County Agency plugin on
+12. Create account (IEMS): county and agency drop-downs have a blank
+    first option; the agency list follows the county; submitting with no
+    county is refused; an agency from another county is refused. Nothing
+    is saved (every test stops before a customer is created).
+13. Account edit lock: with `IEMS_ACCOUNT_EDIT_LOCK_ENABLED` on, name and
+    email are read-only, county and agency are plain text, and the
+    telephone is editable. Skipped if the lock is off. It submits the
+    edit form once with tampered values: the store puts the locked values
+    back from the database, so the test customer ends up unchanged.
+Tests 7 to 9, 11 and 12 are for the IEMS County Agency plugin on
 v222-iems-dev (`ZC_CHECKOUT_VARIANT=agency`, the default). The live store
 branches use the IEMS Legacy Bridge instead; a version of these tests for
 those branches would be a new file for `ZC_CHECKOUT_VARIANT=legacy`. It

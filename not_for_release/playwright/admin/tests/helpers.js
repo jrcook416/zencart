@@ -42,7 +42,11 @@ function logFiles() {
 
 function newLogProblems(before) {
   const now = logFiles();
-  if (!now || !before) return [];
+  // A missing logs folder fails the test: a check that silently turns
+  // itself off proves nothing. Set ZC_LOGS_DIR if the folder is elsewhere.
+  if (!now || !before) {
+    return [`logs folder not readable: ${LOGS_DIR} (set ZC_LOGS_DIR)`];
+  }
   const out = [];
   for (const f of now.filter((n) => !before.includes(n))) {
     let uri = '';

@@ -51,6 +51,7 @@ README prose (written 2026-08-05, commits 9e100688d and 80a9c5ca8) was confirmed
 | 2026-11-25..30 | f1998cd .. 853ff61, 4c128a2 | Playwright customer and admin browser tests in `not_for_release/playwright/` (PR #72, merged 2026-11-30 Central) |
 | 2026-12-01 | 0d6dcc9, d51e0f8, 854f1e6 | DECISIONS Q5 resolved (pre-2026 history confirmed; `v157d-EO` = 1.5.7d with Edit Orders), Q6 removed (PR #75) |
 | 2026-12-01 | 25ef06863, a8d61041a | CI: new `IEMS Plugin Harness Tests` workflow runs the newest `IemsCountyAgency` version's harnesses on PHP 8.2-8.5; passed on all four (PR #77). Documented that harnesses fail on CRLF (Windows autocrlf) checkouts |
+| 2026-12-01 | 337712483, f09ac0cb1 | Playwright: customer tests 12 (create account) and 13 (account-edit lock), 6 tests, green locally; README updated. Pins that any active agency in the chosen county can be self-picked at sign-up (PR #79) |
 
 ## Production and store branches (from day-summary issues)
 These are not on `v222-iems-dev`; sources are the "MM/DD work" issues.

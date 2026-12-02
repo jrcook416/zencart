@@ -50,6 +50,7 @@ Smaller notes from the review: customer test 11 (place order) only runs with `ZC
 - [x] DECISIONS Q5 resolved, Q6 removed (PR #75).
 - [x] Plugin harnesses run in CI on PHP 8.2-8.5 (PR #77).
 - [x] Playwright create-account and account-edit lock tests, customer tests 12 and 13 (PR #79).
+- [x] Playwright customer test 14: per-unit shipping options, exact out-of-county price and payment module per agency, using temporary `PWFIX*` fixtures (PR #81). Part of test gap #3; the placed-order unit check is still open.
 - [x] Pre-2026 README history confirmed; stale "1.5.6 remains in production" sentence already replaced (DECISIONS Q9).
 
 ## Not building

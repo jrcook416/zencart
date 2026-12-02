@@ -51,6 +51,7 @@ Smaller notes from the review: customer test 11 (place order) only runs with `ZC
 - [x] Plugin harnesses run in CI on PHP 8.2-8.5 (PR #77).
 - [x] Playwright create-account and account-edit lock tests, customer tests 12 and 13 (PR #79).
 - [x] Playwright customer test 14: per-unit shipping options, exact out-of-county price and payment module per agency, using temporary `PWFIX*` fixtures (PR #81). Part of test gap #3; the placed-order unit check is still open.
+- [x] Playwright admin (test gap #4): admin test 14 (IEMS Agencies and Units add/edit/validate/deactivate/reactivate, temporary `PWADM*` rows), test 11 checks plugins installed and enabled, admin log check fails on a missing logs folder, test 8 checks Shipping Export is absent (PR #83).
 - [x] Pre-2026 README history confirmed; stale "1.5.6 remains in production" sentence already replaced (DECISIONS Q9).
 
 ## Not building

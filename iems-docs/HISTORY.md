@@ -53,6 +53,7 @@ README prose (written 2026-08-05, commits 9e100688d and 80a9c5ca8) was confirmed
 | 2026-12-01 | 25ef06863, a8d61041a | CI: new `IEMS Plugin Harness Tests` workflow runs the newest `IemsCountyAgency` version's harnesses on PHP 8.2-8.5; passed on all four (PR #77). Documented that harnesses fail on CRLF (Windows autocrlf) checkouts |
 | 2026-12-01 | 337712483, f09ac0cb1 | Playwright: customer tests 12 (create account) and 13 (account-edit lock), 6 tests, green locally; README updated. Pins that any active agency in the chosen county can be self-picked at sign-up (PR #79) |
 | 2026-12-01 | 16020f28b, 2a3b20f48 | Playwright: customer test 14 (8 tests, needs `ZC_DB_USER`) adds temporary `PWFIX*` agencies/units and checks per-unit shipping options, exact out-of-county price ($40.50, $41.79) and the payment module per agency; green locally with tests 7-9. Writes to the local test database and restores it; README documents this (PR #81) |
+| 2026-12-01 | 333ced719, 3533ad977 | Playwright admin: test 14 (5 tests, needs `ZC_DB_USER`) adds, edits, validates, deactivates and reactivates an IEMS agency and unit (temporary `PWADM*` rows, deleted afterwards); test 11 checks the plugins are installed and enabled; admin log check fails when the logs folder is missing; test 8 checks Shipping Export is absent. Admin suite 19 passed locally; README documents the DB writes (PR #83) |
 
 ## Production and store branches (from day-summary issues)
 These are not on `v222-iems-dev`; sources are the "MM/DD work" issues.

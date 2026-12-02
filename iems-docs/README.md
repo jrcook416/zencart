@@ -33,13 +33,44 @@ Project documentation for this fork lives in this folder (`iems-docs/`), kept ou
 | [`iems_data.md`](iems_data.md) | IEMS data definitions |
 | [`AGENTS.md`](AGENTS.md), [`CONVENTIONS.md`](CONVENTIONS.md), [`CLAUDE.md`](CLAUDE.md) | Agent guidance, coding standards, Claude rules |
 
-**Production status.** The 2.2.2 revision without the multi-store work is live in production (Jeremiah, 2026-11-07; `DECISIONS.md` D9). The history paragraphs above predate this; where they say version 1.5.6 remains in production, treat that as stale. All IEMS documentation lives in this folder; AGENTS.md and CLAUDE.md stay here (D10).
+**Production status.** Since 2026-11-06 the five IEMS stores run Zen Cart 2.2.2 from the `v222-<store>` branches (the IEMS Legacy Bridge code, without the multi-agency work on this branch); 1.5.6 is retired (`DECISIONS.md` D9). Store-branch changes go live automatically once CI is green (see "Branches and deployment" below). All IEMS documentation lives in this folder; AGENTS.md and CLAUDE.md stay here (D10).
 
 **One source of truth.** Decisions and standing constraints: `DECISIONS.md`. Live state: `TODO.md`. Version-level technical detail: `IEMS-CHANGES.md`. Timeline: `HISTORY.md`. Handoffs are records only and are not edited after sending; the 2026-07-16 handoff holds historical requirements, and where it conflicts with `DECISIONS.md` or `TODO.md`, those win. The system of record is git: entries cite commit hashes, and anything not verifiable from git or the files is marked **unverified**.
 
 **Roles.** Formal role approval is unverified (see `DECISIONS.md` open questions). Jeremiah (jrcook416) is project owner/developer, approves changes, and commits and pushes manually. AI assistants (Claude, GitHub Copilot) propose plans, implement approved work and stage changes; they never auto-commit, push or deploy.
 
 **Handoff naming.** `iems-docs/handoffs/YYYY-MM-DD-<from>-to-<to>-<topic>.md`, lowercase, kebab-case topic, `-2` for same-day duplicates. The pre-convention handoff was renamed with `git mv` (history preserved); content unchanged.
+
+Start here (for Copilot and other assistants)
+---------------------------------------------
+Current as of 2026-12-01. Read this section, then `TODO.md` (what to do next), `DECISIONS.md` (rules), `IEMS-CHANGES.md` (what the custom code does) and `AGENTS.md`/`CONVENTIONS.md` (how to write it).
+
+**Branches and deployment**
+
+| Branch | What it is | How it changes |
+|--------|------------|----------------|
+| `v222-iems-dev` (default) | Multi-agency development: `IemsCountyAgency` plugin, `iems` template, Playwright tests. Not deployed anywhere. | Branch + PR into it; CI green; Jeremiah merges. |
+| `v222-iems-stable` | Clean Zen Cart 2.2 baseline. | Jeremiah only. |
+| `v222-stores`, `v222-iems`, `v222-external`, `v222-ifd`, `v222-leo`, `v222-wayne` | The five live stores (plus their common base). IEMS Legacy Bridge plugin: units in `delivery_suburb`, units of measure, shipping export prefixes. | Do not work here unless Jeremiah names the branch. A merge here goes live (below). |
+| `v157*`, `v158*`, `v300-iems-dev`, `production` | Old lines. Frozen. | Never. |
+
+Auto-deploy (live on production since 2026-11-25; not on dev): a server script (`~/_deploy/deploy.sh`, outside the web root) polls GitHub every 5 minutes. For each store folder on a `v222-*` store branch it fast-forwards to the new commit only when all three Actions runs (Zen Cart Unit Tests, Store Feature Tests, Admin Feature Tests) succeeded on that commit. It syntax-checks changed PHP, never touches `configure.php`, maps `admin/` to the server's renamed admin folder, removes `zc_install`, and puts the old code back by itself if the store page fails to load. **A green merge to a store branch is a production deploy.**
+
+**Rules for code changes** (full list in `DECISIONS.md`)
+- One branch and one PR into `v222-iems-dev` per piece of work; CI must be green before Jeremiah merges. Never push to `v222-iems-dev` or any store branch directly. Never merge.
+- The admin folder is always `admin/` in the repo (servers rename it). Never commit a renamed admin folder.
+- No Zen Cart core edits. Custom code goes only in `zc_plugins/IemsCountyAgency/` (as a new version directory) and `includes/templates/iems/`.
+- Leave `includes/functions/extra_functions/iems.php` alone.
+- This repository is public: never commit passwords, test logins, database credentials, server addresses, server user names or alert keys.
+
+**What CI does and does not prove** (review of 2026-12-01). The three Actions workflows build the stock Zen Cart demo database; they never install the `IemsCountyAgency` plugin, the `iems` template, or the IEMS shipping/payment modules. Green CI proves core Zen Cart still works, not IEMS. IEMS behavior is covered by:
+- the plugin's deterministic harnesses, `zc_plugins/IemsCountyAgency/v1.9.6/tests/*.php` (7 scripts, fake database; run each with `php <file>`, each prints "passed"). CI does not run them, so run them yourself on any plugin change;
+- the Playwright suites in `not_for_release/playwright/` (customer and admin, run on Jeremiah's local copy; see their README). Not in CI.
+See `TODO.md` "Test gaps" for what neither covers.
+
+**What runs on `v222-iems-dev` today.** `IemsCountyAgency` v1.9.6: county and agency dropdowns, each with a blank first option, on create account (the option text is the stock `PULL_DOWN_DEFAULT`, "Please Choose Your Country"; see `TODO.md`), account-edit lock, IEMS Agencies and IEMS Units admin pages, required Ordering Unit per order (or agency fallback), shipping `iemspickup` (Pickup at IEMS Logistics) and `iemsdelivery` (Indianapolis EMS / Eskenazi, Marion County Agency, Out-of-County Agency Delivery), payment `iemsinvoice` (Invoice Billing to Agency) and `iemsunit` (Indianapolis EMS Unit), and the unit shown on the admin Orders list. Other plugins on this branch: Edit Orders, POSM, DbIo, One-Page Checkout, Priority Handling, Postcode Auto Fill, PayPalRestful, DisplayLogs, ScanAdditionalImages, SystemInspection, and the ZCA Bootstrap 3.8.0 template (the `iems` template is a standalone copy).
+
+**Not on `v222-iems-dev`.** The live store branches carry IEMS Legacy Bridge work that this branch does not have: Shipping Export with Inflow defaults, Edit Orders unit dropdown and "add any product", removal of the automatic Edit Orders status comment, and the checkout gate through `checkout_shipping_address` (issues #66, #67). Bringing any of it here is a decision for Jeremiah (`TODO.md`).
 
 ---------------------
 

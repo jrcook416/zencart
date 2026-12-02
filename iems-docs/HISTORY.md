@@ -1,6 +1,6 @@
 # HISTORY
 
-Reconstructed from `git log` of `v222-iems-dev` (HEAD 1c1c62364 at writing), `IEMS-CHANGES.md`, the IEMS README text (`iems-docs/README.md`; formerly in the root README, commits 9e100688d and 80a9c5ca8) and the 2026-07-16 handoff. Dates are commit dates. Items without a hash are from README prose and are **unverified** against git.
+Reconstructed from `git log` of `v222-iems-dev` (HEAD 1c1c62364 at first writing; extended to 854f1e6e8 on 2026-12-01), `IEMS-CHANGES.md`, the IEMS README text (`iems-docs/README.md`; formerly in the root README, commits 9e100688d and 80a9c5ca8) and the 2026-07-16 handoff. Dates are commit dates. Items without a hash are from README prose and are **unverified** against git.
 
 ## Before this repository's 2.2.2 fork
 README prose (written 2026-08-05, commits 9e100688d and 80a9c5ca8) was confirmed correct by Jeremiah on 2026-11-30 (`DECISIONS.md` Q5); git only partly corroborates it:
@@ -44,6 +44,21 @@ README prose (written 2026-08-05, commits 9e100688d and 80a9c5ca8) was confirmed
 | 2026-10-22 | 64cf51778 | v1.9.6: Orders-list unit display moved to `zcObserverIemsOrdersList`; `admin/orders.php` restored to stock (PR #59 merged 2026-10-31, 230115eae) |
 | 2026-10-31 | bf41a5eee | `wombat/` and `YOUR_ADMIN/` merged into `admin/` (PR #61, 643a7d082) |
 | 2026-11-06 | f089ec107 | Password-reset link opens on login-to-browse stores (PR #62, 1c1c62364) |
+| 2026-11-07 | 64527aa .. 561045a, 0925e25c1 | IEMS docs moved into `iems-docs/` and aligned (D10) |
+| 2026-11-25 | 8a6f588, 12adf6e | Header logo switched to `logo.png` in the `iems` template (PR #68) |
+| 2026-11-25 | 14559bd, f1fc5cb | `not_for_release/iems-browser-tests/make-testdb.sh`: scrubbed store database copy for local tests (PR #71) |
+| 2026-11-25 | e3eff37, 4b97f3c | `iems` template: checkout payment Continue no longer throws a JavaScript error when the customer has no gift certificate balance (PR #73) |
+| 2026-11-25..30 | f1998cd .. 853ff61, 4c128a2 | Playwright customer and admin browser tests in `not_for_release/playwright/` (PR #72, merged 2026-11-30 Central) |
+| 2026-12-01 | 0d6dcc9, d51e0f8, 854f1e6 | DECISIONS Q5 resolved (pre-2026 history confirmed; `v157d-EO` = 1.5.7d with Edit Orders), Q6 removed (PR #75) |
+
+## Production and store branches (from day-summary issues)
+These are not on `v222-iems-dev`; sources are the "MM/DD work" issues.
+| Date | Source | Event |
+|------|--------|-------|
+| 2026-11-06 | cutover | Five stores moved from 1.5.6 to 2.2.2 on the `v222-<store>` branches (IEMS Legacy Bridge); old 1.5.6 folders and databases kept |
+| 2026-11-09 | #66 | Shipping Export (Inflow) defaults to match 1.5.6; Edit Orders can add any product; automatic Edit Orders status comment removed (all six store branches, b18c95d3) |
+| 2026-11-11 | #67 | Edit Orders unit dropdown replaces Suburb; checkout gate via `checkout_shipping_address` (store branches, e7ff42cc3) |
+| 2026-11-25 | #74 | Logo on `v222-iems` (PRs #69, #70); auto-deploy to production goes live (see README "Branches and deployment") |
 
 ## Version to commit map (IemsCountyAgency)
 Source: the commit that first added `zc_plugins/IemsCountyAgency/<version>/manifest.php` (all 17 version directories still exist).

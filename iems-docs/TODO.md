@@ -1,23 +1,54 @@
 # TODO
 
-Updated: 2026-11-07. Owner of this file: Jeremiah. Assistants add items under their own heading. Items below are taken from existing docs; none are newly invented.
+Updated: 2026-12-01. Owner of this file: Jeremiah. Work items for assistants (Claude, GitHub Copilot) are under "Work queue". Every item below comes from a GitHub issue, a day-summary issue, a merged PR, the 2026-12-01 test review, or an earlier version of this file; none are newly invented. Rules for doing the work: `README.md` "Start here" and `DECISIONS.md`.
+
+Scope: only issues against `v222-iems-dev` in this fork matter now. Upstream `zencart/zencart` bugs come after the fork work is done (see "After the fork work").
 
 ## Jeremiah (owner)
-- [ ] Review and answer the open questions in `DECISIONS.md`.
-- [ ] Review, stage-check and commit the docs alignment work (assistants do not commit or push).
-- [ ] Confirm whether the work is still development-only (D5).
+- [ ] Close #36 (agency dropdown is on the create-account template on `v222-iems-dev`).
+- [ ] #35: the county and agency dropdowns have a blank first option, but its text is the stock `PULL_DOWN_DEFAULT` ("Please Choose Your Country"). Choose the wording, or close as is.
+- [ ] Decide whether the IEMS Legacy Bridge work on the live store branches comes to `v222-iems-dev` (Shipping Export with Inflow defaults, Edit Orders unit dropdown and "add any product", no automatic Edit Orders status comment, checkout gate via `checkout_shipping_address`; day summaries #66, #67).
+- [ ] Store merge (on hold): recommendation is to copy the customer tables from each store rather than make customers re-register; duplicate emails across stores need a ruling first.
+- [ ] Approve which test-gap items (below) to build.
 
-## Assistants (Claude / Copilot)
-Future work from the 2026-07-16 handoff and its 2026-09-19 status (not started unless noted):
-- [ ] Customer-group derivation (county + agency) and product-group availability/min/max rules (Branch 4).
-- [ ] Legacy migration/backfill, anomaly reporting (Branch 5).
-- [ ] Administrative CSV export/reporting workflow for the Chief to analyze theoretical usage in Excel (reporting roadmap, efe18e542).
+## Work queue (assistants)
+Each item is one branch and one PR into `v222-iems-dev`. Ask Jeremiah before starting anything not marked ready.
+
+### Ready (issue exists)
+- [ ] #38 `employee_number`: add the field and require it for IEMS customers (conditional on agency). Not built. Ask Jeremiah for the exact rule (which agencies, format, where it shows) before coding.
+- [ ] #21 ActiveSearch (live search suggestions) in the search boxes of the `iems` template. Not built.
+
+### Planned (needs a plan approved first)
+- [ ] Per-agency product rules and stock min/max (`DECISIONS.md` F5): customer group from county + agency; per group, which products are allowed and their minimum and maximum. These per-agency settings are the reason five store databases exist today, so this is the main blocker to one multi-agency store.
+- [ ] Per-agency templates (look per agency on the shared `iems` template base).
+- [ ] Chief's CSV report: administrative export for the Chief to analyze theoretical usage in Excel (reporting roadmap in the 2026-07-16 handoff, commit efe18e542). Spec not written yet.
+- [ ] Add-ons used on 1.5.6 and missing from 2.2: Add Customers, Order Comment Boilerplate, Sales Report, Image Handler. Find 2.2-compatible versions; install as plugins, no core edits.
+- [ ] Legacy migration/backfill and anomaly reporting (handoff "Branch 5"); ties to the store merge.
 - [ ] Final operator runbook.
-- [ ] Fill gaps in `HISTORY.md` marked unverified once Jeremiah answers.
 
-## Optional / deferred
-- [ ] Decide whether to edit the stale "Version 1.5.6 remains in production" sentence in `iems-docs/README.md` (DECISIONS Q9).
-- [x] Root stubs for AGENTS.md/CLAUDE.md: decided no (DECISIONS D10).
+### Test gaps (2026-12-01 review; need Jeremiah's OK)
+CI never installs the IEMS plugin, so green CI does not test IEMS. Proposed, in order:
+1. [ ] Run the 7 plugin harnesses (`zc_plugins/IemsCountyAgency/v1.9.6/tests/*.php`) as a CI step. Small, fast, no database.
+2. [ ] Playwright: create account (county/agency dropdowns, required fields, which agencies can be picked) and the account-edit lock. Self-registration agency pick is the top risk in the security review.
+3. [ ] Playwright: tighten customer tests 8 and 9: per-unit shipping options (a Marion unit must not see Out-of-County), the out-of-county amount, both payment modules, delivery as well as pickup, and the chosen unit on the placed order (`delivery_suburb`, packing slip, invoice).
+4. [ ] Playwright admin: add/edit/save on IEMS Agencies and IEMS Units; check plugins are installed and enabled, not just named; make the log check fail when the logs folder is missing; replace the Shipping Export skip placeholder.
+5. [ ] Later: a CI job that installs the plugin on the demo database and runs Playwright there.
+6. [ ] A real-database plugin install/upgrade test (the installer harness uses a fake database).
+
+Smaller notes from the review: customer test 11 (place order) only runs with `ZC_PLACE_ORDER=1`; customer test 6 would pass with a $0.00 product.
+
+## After the fork work
+- [ ] Upstream zencart/zencart #8073 (account-creation exploit).
+- [ ] Upstream zencart/zencart #8047 (suburb warning).
+
+## Done since 2026-11-07
+- [x] Password-reset link works on login-to-browse stores (PR #62; #63 on stable).
+- [x] Header logo `logo.png` (PR #68 on dev; #69, #70 on `v222-iems`).
+- [x] `make-testdb.sh`, scrubbed store database copy for local tests (PR #71).
+- [x] Checkout payment Continue JavaScript error fixed in the `iems` template (PR #73).
+- [x] Playwright customer and admin tests (PR #72).
+- [x] DECISIONS Q5 resolved, Q6 removed (PR #75).
+- [x] Pre-2026 README history confirmed; stale "1.5.6 remains in production" sentence already replaced (DECISIONS Q9).
 
 ## Not building
-Not stated in repo files. Unverified; ask Jeremiah before adding anything here.
+Not stated in repo files. Ask Jeremiah before adding anything here.

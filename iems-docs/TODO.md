@@ -28,7 +28,7 @@ Each item is one branch and one PR into `v222-iems-dev`. Ask Jeremiah before sta
 
 ### Test gaps (2026-12-01 review; need Jeremiah's OK)
 CI never installs the IEMS plugin, so green CI does not test IEMS. Proposed, in order:
-1. [ ] Run the 7 plugin harnesses (`zc_plugins/IemsCountyAgency/v1.9.6/tests/*.php`) as a CI step. Small, fast, no database. **In progress:** new workflow `iems_plugin_harness_suite.yml` (PR pending; Jeremiah merges). Harnesses fail on CRLF checkouts (Windows `core.autocrlf=true`); run them in WSL/Linux (README "What CI does"). The three store-deploy workflows are unchanged, so this does not gate auto-deploy.
+1. [x] Run the 7 plugin harnesses as a CI step: done, workflow `iems_plugin_harness_suite.yml` (PR #77), green on PHP 8.2-8.5. Harnesses fail on CRLF checkouts (Windows `core.autocrlf=true`); run them in WSL/Linux (README "What CI does"). It is not one of the three store-deploy workflows, so it does not gate auto-deploy.
 2. [x] Playwright: create account and the account-edit lock: done, customer tests 12 and 13 (6 tests, green locally; they write nothing except re-saving the test customer's own values in 13b). Not covered: a successful registration (it would create a customer in the test database). Finding for Jeremiah: any ACTIVE agency in the chosen county can be self-picked at sign-up; test 12 pins that and does not enforce a rule. Whether to restrict it is a decision (top risk in the security review).
 3. [ ] Playwright: tighten customer tests 8 and 9: per-unit shipping options (a Marion unit must not see Out-of-County), the out-of-county amount, both payment modules, delivery as well as pickup, and the chosen unit on the placed order (`delivery_suburb`, packing slip, invoice).
 4. [ ] Playwright admin: add/edit/save on IEMS Agencies and IEMS Units; check plugins are installed and enabled, not just named; make the log check fail when the logs folder is missing; replace the Shipping Export skip placeholder.
@@ -48,6 +48,7 @@ Smaller notes from the review: customer test 11 (place order) only runs with `ZC
 - [x] Checkout payment Continue JavaScript error fixed in the `iems` template (PR #73).
 - [x] Playwright customer and admin tests (PR #72).
 - [x] DECISIONS Q5 resolved, Q6 removed (PR #75).
+- [x] Plugin harnesses run in CI on PHP 8.2-8.5 (PR #77).
 - [x] Pre-2026 README history confirmed; stale "1.5.6 remains in production" sentence already replaced (DECISIONS Q9).
 
 ## Not building

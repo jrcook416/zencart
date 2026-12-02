@@ -101,15 +101,27 @@ is not written yet.
    checks it saved, then puts it back.
 7. Catalog: listing loads; one product is saved with no changes
    (Preview, Update); the POSM stock page opens.
-8. Shipping Export: skipped. It is part of the Legacy Bridge and is not
-   on v222-iems-dev.
+8. Shipping Export: checks it is **not** there (no menu link, no page).
+   It is part of the Legacy Bridge and is not on v222-iems-dev; if it is
+   ever merged in, this test fails and must be replaced by a real test.
 9. Configuration: My Store, Shipping/Packaging and Email open
    (view only).
 10. Admin users and profiles open (view only).
-11. Plugin manager lists Edit Orders and IEMS County Agency (view only).
+11. Plugin manager: Edit Orders, IEMS County Agency and POSM are in the
+    "Installed (Enabled)" table with the enabled status (view only).
 12. Menu sweep: opens every page in the admin menu once. New menu pages
     are picked up automatically.
 13. Logoff: the orders page then asks for login.
+14. IEMS Agencies and Units (needs `ZC_DB_USER`, skipped without it;
+    **writes to the local test database**, see "Tests that change the
+    test database"): creates an agency, rejects a duplicate identifier,
+    edits it, creates and edits a unit (address, one-way miles), then
+    deactivates and reactivates the unit and the agency.
+
+The admin log check fails a test if the logs folder cannot be read (it
+defaults to `logs/` at the store root; set `ZC_LOGS_DIR` otherwise). The
+customer tests' log check still skips quietly when the folder is
+missing.
 
 The order used by tests 2 to 5 is the newest order, unless `ZC_ORDER_ID`
 is set. **What the admin tests change in the local test database:** that
@@ -154,11 +166,15 @@ npx playwright test
 `ZC_PLACE_ORDER=1` places one order in the test database, which the
 admin tests then work on.
 
-**Tests that change the test database (customer test 14).** Set
+**Tests that change the test database (customer test 14, admin test 14).**
+Set
 `ZC_DB_USER` (and `ZC_DB_PASSWORD`, optionally `ZC_DB_NAME`, default
-`iems_testdb`, and `ZC_DB_HOST`, default `localhost`) so test 14 can use
+`iems_testdb`, and `ZC_DB_HOST`, default `localhost`) so these tests can use
 the `mysql` command-line client. Never put these in a file in the repo.
-Test 14 inserts agencies whose identifier starts with `PWFIX` (and their
+Admin test 14 adds an agency (identifier `PWADM1`) and a unit through the
+admin pages; the admin can only deactivate, so the `PWADM*` rows are
+deleted with `mysql` before and after the test.
+Customer test 14 inserts agencies whose identifier starts with `PWFIX` (and their
 units), and changes the test customer's row in
 `iems_customer_affiliations`. At the end it deletes the `PWFIX*` rows and
 puts the customer's county and agency back. The original is first saved
@@ -168,9 +184,8 @@ local test database, never a real store.
 
 Good looks like:
 - customer: a check mark on every line and `12 passed`.
-- admin: `13 passed, 1 skipped`. The skip is Shipping Export, which is
-  part of the Legacy Bridge on the live branches and is not in
-  v222-iems-dev.
+- admin: `19 passed` (`14 passed, 5 skipped` without `ZC_DB_USER`;
+  admin test 14 is the 5 skipped).
 
 Not checked on this branch, for the same reason: the unit of measure
 after the price (Legacy Bridge only). Any `failed` line names the test
@@ -197,10 +212,11 @@ All optional. Put them before the command, e.g.
 | `ZC_ORDER_ID`         | none: newest order                   |
 | `ZC_PLACE_ORDER`      | off; `1` places one order            |
 | `ZC_CHECKOUT_VARIANT` | `agency`                             |
-| `ZC_DB_USER`          | none: test 14 is skipped             |
+| `ZC_DB_USER`          | none: test 14 (customer and admin) is skipped |
 | `ZC_DB_PASSWORD`      | empty                                |
 | `ZC_DB_NAME`          | `iems_testdb`                        |
 | `ZC_DB_HOST`          | `localhost`                          |
+| `ZC_LOGS_DIR`         | `logs/` at the store root            |
 
 These are test-only logins that exist only in the scrubbed test
 database.

@@ -6,7 +6,7 @@ This document tracks custom divergences in this fork from upstream `zencart/zenc
 
 The fork history includes imported/bundled plugin work beyond upstream `zencart/zencart` 2.2:
 
-- **DbIo** (`wombat/dbio`) — imported in commit `d731857df`.
+- **DbIo** (`admin/dbio`) — imported in commit `d731857df`.
 - **Edit Orders** — imported in commit `395e35ca5`.
 - **One-Page Checkout** — imported in commit `e77e2bece`.
 - **Priority Handling** — imported in commit `8acdbc3ed`.
@@ -17,6 +17,24 @@ The fork history includes imported/bundled plugin work beyond upstream `zencart/
 
 - Imported IEMS template files from the `v300` branch (`5e35fd685`).
 - Primary template path: `includes/templates/iems/`.
+- Standalone copy of the template (no parent-template inheritance; `43edd8df1`).
+- Create account and account edit show the IEMS **Affiliation Details** card with County and Agency dropdowns (`tpl_modules_create_account.php`, `tpl_create_account_register.php`, `tpl_account_edit_default.php`). The agency list follows the chosen county. The blank first option uses the stock `PULL_DOWN_DEFAULT` text ("Please Choose Your Country"); IEMS wording is an open TODO (issue #35).
+- Header logo is `includes/templates/iems/images/logo.png`, set by `HEADER_LOGO_IMAGE` in `includes/languages/english/iems/lang.header.php` (PR #68, `8a6f588`). The live store template (`IEMS`, on the store branches) got the same change plus width/height in PRs #69 and #70.
+- Checkout payment: the Continue button passes `$gv_balance`, so customers with no gift certificate balance no longer hit a JavaScript error (`tpl_checkout_payment_default.php`, PR #73, `e3eff37`).
+
+## Other fork changes outside the plugin and template
+
+- `includes/init_includes/overrides/init_customer_auth.php` (PR #62, `f089ec107`): uses Zen Cart's init override folder (no core file edited) so the password-reset link opens on stores set to login-to-browse. The same fix is on `v222-iems-stable` (PR #63).
+- `admin/`: the former `wombat/` and `YOUR_ADMIN/` folders were merged into the stock `admin/` name (PR #61, `bf41a5eee`). Servers rename it on deploy.
+
+## IEMS County Agency plugin v1.0.0 to v1.3.0 (summary)
+
+- Foundation schema and data (before v1.0.0): county/agency/unit tables and legacy imports in `zc_install/sql/iems_custom/` (`b1b5b5ac0` and following); data definitions in `iems_data.md`.
+- v1.0.0 (`0b6dcca32`): county and agency capture, validation and persistence at customer registration.
+- v1.1.0 (`ae02de400`): the same on storefront account edit, with an optional admin-configurable lock so customers cannot change county/agency.
+- v1.2.0 (`00c2433f0`): adds admin customer editing of county/agency.
+- v1.2.5 (`3d2c0759d`): **Customers > IEMS Agencies** agency management.
+- v1.3.0 (`0d37beb04`): agency management restricted through native Admin Profiles.
 
 ## IEMS County Agency plugin v1.4.0
 
@@ -128,7 +146,7 @@ The fork history includes imported/bundled plugin work beyond upstream `zencart/
 
 - Added `is_guest_order` column to the `orders` table with an **add-if-missing guard**.
   - Test seeder path: `not_for_release/testFramework/Support/Database/Seeders/InitialSetupSeeder.php`.
-  - Runtime upgrade path: `wombat/includes/init_includes/init_checkout_one_upgrade.php`.
+  - Runtime upgrade path: `admin/includes/init_includes/init_checkout_one_upgrade.php`.
 
 ## Seeder changes
 
@@ -142,6 +160,11 @@ The fork history includes imported/bundled plugin work beyond upstream `zencart/
 - Backported plugin PSR-4 autoloading support from upstream/2.2 into `includes/application_top.php` (plugin namespace prefix registration and optional plugin-root `psr4Autoload.php` loading; see `392b2b913`, `5366e6f7f`).
 
 ## Test infrastructure
+
+- **IEMS County Agency harnesses**: `zc_plugins/IemsCountyAgency/v1.9.6/tests/` has 7 deterministic scripts (installer, agency management, unit management, checkout unit, shipping modules, payment modules, orders list). They use a fake database; run each with `php <file>`; each ends with "passed". All 7 passed on PHP 8.3 on 2026-12-01. **CI does not run them.**
+- **Playwright** (PR #72): customer and admin browser suites in `not_for_release/playwright/` with their own README. They run against a local copy of the store, not in CI. Every test fails on PHP errors, blank pages, HTTP 500+, JavaScript/console errors, pop-ups, or new PHP errors in `logs/`.
+- **Test database** (PR #71): `not_for_release/iems-browser-tests/make-testdb.sh` builds a scrubbed copy of a store database for local tests.
+- **CI scope**: the Unit, Store Feature and Admin Feature workflows build the stock demo database and never install the IEMS plugin, template, shipping or payment modules. Green CI covers core Zen Cart only. Gaps and proposed fixes: `TODO.md` "Test gaps".
 
 - Isolated `LowOrderFeeTest` to prevent cross-test configuration bleed (`ddd29d73a`).
 - Made `setUp`/`tearDown` public in `LowOrderFeeTest` (`b56db83ea`).
